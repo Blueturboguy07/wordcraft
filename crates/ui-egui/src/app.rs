@@ -350,6 +350,9 @@ impl WordApp {
         if let Some(wait) = self.session.recovery_wait() {
             ctx.request_repaint_after(wait);
         }
+        // The page "Report a Bug" is drawn in place of the windows, so ⌘Q is read here.
+        #[cfg(not(target_arch = "wasm32"))]
+        let native = native && !craft_publik::report::is_open();
         if !native {
             self.window_input(ctx);
         }
@@ -421,6 +424,9 @@ impl WordApp {
         } else {
             self.window_ui(ui);
         }
+        // For the lines "Also sent" of a bug report: the page of the active window.
+        #[cfg(not(target_arch = "wasm32"))]
+        craft_publik::report::page(if self.ui.backstage { "File" } else { "Document" });
     }
 
     /// Lay out the drawn window. A command that brings another window's state in (New, Open,

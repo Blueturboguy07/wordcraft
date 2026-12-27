@@ -214,6 +214,9 @@ impl WordApp {
         if !self.has_unsaved_documents() {
             return true;
         }
+        // Quitting while the page "Report a Bug" is open: the question must be seen. Its text stays.
+        #[cfg(not(target_arch = "wasm32"))]
+        craft_publik::report::close();
         // Each document with unsaved work is shown and asked about in turn; Cancel stops.
         self.ask_before_quit();
         self.quit_requested

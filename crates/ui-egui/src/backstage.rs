@@ -169,6 +169,15 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
             });
         });
     egui::CentralPanel::default().frame(egui::Frame::NONE.fill(t.ribbon).inner_margin(egui::Margin::symmetric(40, 30))).show(ui, |ui| {
+        // "Report a Bug" is in the free margin above the page, clear of the macOS traffic lights.
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let bar = app.mac_titlebar;
+            let (left, height, size) = if mac { (bar.content_left, bar.height, 22.0) } else { (0.0, 30.0, 26.0) };
+            let pane = ui.max_rect().expand2(vec2(40.0, 30.0));
+            let band = Rect::from_min_max(pos2(pane.min.x + left, pane.min.y), pos2(pane.max.x, pane.min.y + height));
+            crate::chrome::report_button(ui, band, size);
+        }
         // The Print page fills the pane and scrolls its settings and its preview itself (#1156).
         if app.ui.backstage_page == "print" {
             crate::rtl::root(ui, |ui| export_page(app, ui));

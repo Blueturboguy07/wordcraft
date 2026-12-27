@@ -57,7 +57,8 @@ impl eframe::App for App {
     fn logic(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
         #[cfg(target_os = "macos")]
         apple_events::poll(&self.6, &mut self.0, ctx);
-        self.0.logic(ctx);
+        // The page "Report a Bug" keeps its keys, clicks and dropped files to itself.
+        craft_publik::report::behind(ctx, || self.0.logic(ctx));
         self.3.show(frame);
         let mut window = self.4;
         // Only until the off-screen check below has run: it is the one reader.
@@ -97,6 +98,10 @@ impl eframe::App for App {
         // handles that while drawing it); the last one quits, asking first about unsaved changes
         // (`WordApp::close_requested`).
         let closing = ctx.input(|i| i.viewport().close_requested());
+        if closing && self.0.closes_a_window() {
+            // Drawing closes it, and the page "Report a Bug" is drawn in place of the windows.
+            craft_publik::report::close();
+        }
         if closing && (self.0.closes_a_window() || !self.0.close_requested()) {
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
         } else if (closing || self.0.quit_requested) && !self.0.printing.busy() {

@@ -277,6 +277,8 @@ impl WordApp {
         }
         self.after_command(id);
         if let Err(e) = &r {
+            #[cfg(not(target_arch = "wasm32"))]
+            super::frame::note_error(id, e);
             self.status(e.clone());
         }
         r
@@ -512,6 +514,12 @@ impl WordApp {
         Some(Ok(match id {
             "ui.checkForUpdates" | "help.checkForUpdates" => {
                 crate::updates_ui::check(self);
+                Value::Null
+            }
+            // publik's page, drawn in place of the windows. The web app has none.
+            #[cfg(not(target_arch = "wasm32"))]
+            "ui.reportBug" => {
+                craft_publik::report::open();
                 Value::Null
             }
             "ui.tab" => {
@@ -1070,6 +1078,7 @@ pub(crate) fn works_without_document(id: &str) -> bool {
             | "ui.displayServer"
             | "ui.statusCount"
             | "ui.checkForUpdates"
+            | "ui.reportBug"
     ) || id.starts_with("help.")
 }
 
