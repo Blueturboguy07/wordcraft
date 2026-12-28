@@ -1484,6 +1484,16 @@ fn paint_file_and_tools(pen: &Pen, name: &str) -> bool {
             pen.circle(10.0, 10.0, 7.0, c);
             pen.text(10.0, 10.0, 10.0, "?", a, true);
         }
+        // Report a Bug: head, body and six legs, as on publik's round button.
+        "bug" => {
+            pen.line(&[(7.8, 7.0), (8.3, 5.2), (10.0, 4.4), (11.7, 5.2), (12.2, 7.0)]);
+            pen.rect(6.7, 7.0, 13.3, 16.8, c);
+            pen.line(&[(10.0, 10.0), (10.0, 16.8)]);
+            for (from, to) in [((6.7, 9.2), (4.0, 7.3)), ((6.7, 11.8), (3.0, 11.8)), ((6.7, 14.8), (4.4, 16.8))] {
+                pen.line(&[from, to]);
+                pen.line(&[(20.0 - from.0, from.1), (20.0 - to.0, to.1)]);
+            }
+        }
         // Developer › Controls: a field's frame with what it holds.
         "ccRichText" => {
             pen.rect(2.5, 5.0, 17.5, 15.0, a);

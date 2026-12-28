@@ -358,6 +358,11 @@ pub fn title_bar(app: &mut WordApp, ui: &mut Ui) {
                     }
                     qat_end = if rtl { ui.min_rect().min.x } else { ui.min_rect().max.x };
                     ui.with_layout(crate::rtl::far_side(ui, egui::Align::Center), |ui| {
+                        #[cfg(not(target_arch = "wasm32"))]
+                        {
+                            craft_publik::report::button(ui, control_h);
+                            ui.add_space(8.0);
+                        }
                         // Account.
                         let (r, resp) = ui.allocate_exact_size(vec2(control_h, control_h), Sense::click());
                         ui.painter().circle_filled(r.center(), control_h / 2.0 - 1.0, t.accent);
@@ -422,6 +427,16 @@ pub fn title_bar(app: &mut WordApp, ui: &mut Ui) {
                 );
             }
         });
+}
+
+/// The round "Report a Bug" button at the far end of `bar`, where the title bar has it: for the
+/// slim bar and the File page. It moves no other control.
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn report_button(ui: &mut Ui, bar: Rect, size: f32) {
+    let edge = 10.0 + size / 2.0;
+    let x = if crate::rtl::on() { bar.min.x + edge } else { bar.max.x - edge };
+    let at = Rect::from_center_size(pos2(x, bar.center().y), vec2(size, size));
+    craft_publik::report::button(&mut ui.new_child(egui::UiBuilder::new().max_rect(at)), size);
 }
 
 /// Search ("Tell me"): a box that opens command search. In the title bar, and in the Commands bar
@@ -507,6 +522,8 @@ pub fn screen_bar(app: &mut WordApp, ui: &mut Ui, screen: Screen) {
     let fill = if screen == Screen::Focus { FOCUS_CANVAS } else { t.title_bar };
     egui::Panel::top("screen_bar").exact_size(SCREEN_BAR_HEIGHT).show_separator_line(false).frame(egui::Frame::NONE.fill(fill)).show(ui, |ui| {
         let full = ui.max_rect();
+        #[cfg(not(target_arch = "wasm32"))]
+        report_button(ui, full, 22.0);
         if screen == Screen::Focus {
             let r = Rect::from_center_size(full.center(), vec2(40.0, 20.0));
             let resp = ui.allocate_rect(r, Sense::click());

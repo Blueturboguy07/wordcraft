@@ -5,11 +5,24 @@ use super::{
     zotero,
 };
 
+/// An error text that the person sees, for the lines "Also sent" of a bug report. No name goes
+/// out: the error of a file begins with the file's name, and other names are in backticks.
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn note_error(id: &str, error: &str) {
+    let text = match error.split_once(": ") {
+        Some((_, why)) if id.starts_with("file.") => format!("File error: {why}"),
+        _ => error.to_string(),
+    };
+    craft_publik::report::message(&text.replace('`', "\""));
+}
+
 impl WordApp {
     /// A file that wouldn't open (#1103): log it, and say on the status bar which file and why,
     /// whatever handed it over (the command line, a macOS open event, a drop). Returns the message.
     pub fn report_open_failure(&mut self, path: &str, error: &str) -> String {
         log::warn!("{path}: {error}");
+        #[cfg(not(target_arch = "wasm32"))]
+        note_error("file.open", error);
         let msg = crate::i18n::fmt(crate::tl!("Couldn't open {path}: {error}"), &[("path", &crate::i18n::isolate_path(path)), ("error", error)]);
         self.status(msg.clone());
         msg
