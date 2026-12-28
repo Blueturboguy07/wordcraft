@@ -11,6 +11,8 @@
 
 mod animations;
 #[cfg(target_os = "macos")]
+mod app_menu;
+#[cfg(target_os = "macos")]
 mod apple_events;
 mod clipboard;
 mod control_server;
@@ -131,7 +133,10 @@ impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         // Sign in with publik comes first: the gate draws itself until the person is signed in
         // (and, the first time, has chosen how the app pays for AI). Nothing of the app shows before.
-        if !self.5.ui(ui) {
+        // The gate can come back over open documents (a sign-out): the question about unsaved
+        // changes is then drawn in place of it.
+        let asking = self.0.dialog.as_ref().is_some_and(|d| d.name() == "saveChanges");
+        if !(asking && !self.5.poll()) && !self.5.ui(ui) {
             return;
         }
         self.0.ui(ui);
@@ -620,6 +625,10 @@ fn main() -> eframe::Result {
             app.ui.window = restored;
             app.set_window_builder(window_builder);
             app.integrated_titlebar = cfg!(target_os = "macos");
+            #[cfg(target_os = "macos")]
+            if let Err(e) = app_menu::install(&cc.egui_ctx) {
+                log::warn!("app menu: kept winit's Quit, which ends the app without asking: {e}");
+            }
             #[cfg(target_os = "macos")]
             if let Some(bar) = traffic_lights::title_bar() {
                 log::info!("title bar: {bar:?}");

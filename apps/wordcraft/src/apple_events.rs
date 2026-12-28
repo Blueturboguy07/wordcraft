@@ -39,6 +39,8 @@ impl AppleEvents {
 /// is already open, by showing it. Quitting closes the window, which asks about every document
 /// with unsaved changes.
 pub fn poll(inbox: &Inbox, app: &mut WordApp, ctx: &egui::Context) {
+    // Quit in the app menu (⌘Q) is the same request as Quit in the Dock menu.
+    let mut quit = crate::app_menu::take_quit();
     for e in inbox.drain() {
         match e {
             Event::Open(paths) => {
@@ -56,10 +58,16 @@ pub fn poll(inbox: &Inbox, app: &mut WordApp, ctx: &egui::Context) {
             }
             // Quitting asks about every document with unsaved changes, each in its window; the
             // app closes once that's done (`quit_requested`).
-            Event::Quit => {
-                app.quit();
-                ctx.request_repaint();
-            }
+            Event::Quit => quit = true,
         }
+    }
+    if quit {
+        if !app.quit() {
+            // The question must be seen, also when its window is minimized.
+            let window = app.active_viewport();
+            ctx.send_viewport_cmd_to(window, egui::ViewportCommand::Minimized(false));
+            ctx.send_viewport_cmd_to(window, egui::ViewportCommand::Focus);
+        }
+        ctx.request_repaint();
     }
 }
